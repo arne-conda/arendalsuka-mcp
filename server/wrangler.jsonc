@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "arendalsuka-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "arendalsuka",
+      "database_id": "b2715408-593d-481d-829b-451fcac6366a"
+    }
+  ],
+  "vectorize": [
+    {
+      "binding": "VEC",
+      "index_name": "arendalsuka-events"
+    }
+  ],
+  "ai": { "binding": "AI" }
+}

@@ -1,0 +1,84 @@
+# Topic taxonomy for Arendalsuka event classification.
+# The site's own broad themes (pink pills) are kept as-is in `themes`.
+# This list adds finer-grained topics assigned by the LLM classifier.
+# Multi-label, max 3 per event.
+topics:
+  - id: forsvar-sikkerhet
+    label: "Forsvar og sikkerhet"
+    hint: "Forsvarsindustri, militære kapasiteter, NATO, sikkerhetspolitikk, dronekrig, autonome våpensystemer"
+  - id: beredskap-totalforsvar
+    label: "Beredskap og totalforsvar"
+    hint: "Sivil beredskap, totalforsvar, krisehåndtering, forsyningssikkerhet, egenberedskap"
+  - id: ki-digitalisering
+    label: "KI og digitalisering"
+    hint: "Kunstig intelligens, maskinlæring, digital transformasjon, automatisering, språkmodeller"
+  - id: cybersikkerhet
+    label: "Cybersikkerhet"
+    hint: "Datasikkerhet, hacking, digital sårbarhet, personvern i sikkerhetskontekst"
+  - id: teknologi-innovasjon
+    label: "Teknologi og innovasjon"
+    hint: "Tech-bransje, forskning-til-marked, romfart, bioteknologi, nye teknologier generelt"
+  - id: grunderskap-startups
+    label: "Gründerskap og startups"
+    hint: "Oppstartsbedrifter, venturekapital, såkornfinansiering, entreprenørskap"
+  - id: energi
+    label: "Energi"
+    hint: "Kraft, nett, vindkraft, solenergi, kjernekraft, hydrogen, olje og gass, energipriser"
+  - id: klima-miljo
+    label: "Klima og miljø"
+    hint: "Klimapolitikk, utslippskutt, sirkulærøkonomi, naturmangfold, forurensning"
+  - id: maritimt-hav
+    label: "Maritimt og hav"
+    hint: "Skipsfart, havvind, havbruk, fiskeri, havnæringer, blå økonomi"
+  - id: industri
+    label: "Industri"
+    hint: "Prosessindustri, produksjon, eksportindustri, industripolitikk, råvarer"
+  - id: finans-okonomi
+    label: "Finans og økonomi"
+    hint: "Bank, kapitalmarked, makroøkonomi, skatt, statsbudsjett, pensjon"
+  - id: arbeidsliv
+    label: "Arbeidsliv"
+    hint: "Partssamarbeid, lønn, kompetanse, rekruttering, arbeidsmiljø, fagforeninger"
+  - id: helse
+    label: "Helse"
+    hint: "Helsevesen, sykehus, psykisk helse, folkehelse, helseteknologi, legemidler"
+  - id: utdanning-oppvekst
+    label: "Utdanning og oppvekst"
+    hint: "Skole, barnehage, høyere utdanning, barn og unge, frafall"
+  - id: forskning
+    label: "Forskning"
+    hint: "Forskningspolitikk, akademia, universiteter, institutter"
+  - id: demokrati-politikk
+    label: "Demokrati og politikk"
+    hint: "Valg, partipolitikk, ytringsfrihet, tillit, desinformasjon, medborgerskap"
+  - id: eu-internasjonalt
+    label: "EU og internasjonalt"
+    hint: "EU/EØS, geopolitikk, handelspolitikk, bistand, Ukraina, USA, Kina"
+  - id: samferdsel
+    label: "Samferdsel"
+    hint: "Vei, bane, kollektivtransport, luftfart, transportpolitikk"
+  - id: by-stedsutvikling
+    label: "By- og stedsutvikling"
+    hint: "Byutvikling, bolig, eiendom, distriktspolitikk, kommuner"
+  - id: landbruk-mat
+    label: "Landbruk og mat"
+    hint: "Jordbruk, matproduksjon, matsikkerhet, dagligvare, matsvinn"
+  - id: kultur-media
+    label: "Kultur og media"
+    hint: "Kulturliv, mediepolitikk, journalistikk, idrett, frivillighet i kulturlivet"
+  - id: ulikhet-inkludering
+    label: "Ulikhet og inkludering"
+    hint: "Sosial ulikhet, fattigdom, integrering, likestilling, mangfold, universell utforming"
+  - id: juss-regulering
+    label: "Juss og regulering"
+    hint: "Lovgivning, regelverk, tilsyn, konkurranserett, anskaffelser"
+  - id: offentlig-sektor
+    label: "Offentlig sektor"
+    hint: "Forvaltning, kommunesektor, offentlig innovasjon, velferdsstat, tjenestedesign"
+
+audiences:
+  - "Næringsliv"
+  - "Politikk og forvaltning"
+  - "Akademia"
+  - "Frivillighet og sivilsamfunn"
+  - "Allmennheten"

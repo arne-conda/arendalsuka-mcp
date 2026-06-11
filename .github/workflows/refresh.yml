@@ -1,0 +1,92 @@
+name: Nightly program refresh
+
+on:
+  schedule:
+    - cron: "30 2 * * *" # 02:30 UTC nightly
+  workflow_dispatch: {}
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+env:
+  CF_ACCOUNT_ID: 8be57d414a925ce41a48fdb7bf6b6be9
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # scrape.py is incremental by file existence in data/html (gitignored),
+      # so the HTML cache must survive between runs.
+      - name: Restore HTML cache
+        uses: actions/cache@v4
+        with:
+          path: data/html
+          key: html-cache-${{ github.run_id }}
+          restore-keys: html-cache-
+
+      - name: Scrape new event pages
+        run: python pipeline/scrape.py
+
+      - name: Parse
+        run: python pipeline/parse.py
+
+      - name: Enrich (Haiku, idempotent via content_hash)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python pipeline/enrich.py
+
+      - name: Generate D1 load SQL
+        run: python pipeline/load.py
+
+      - name: Load D1
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CF_ACCOUNT_ID }}
+        run: npx wrangler d1 execute arendalsuka --remote --file=../data/d1_load.sql -y
+
+      - name: Embed new/changed events (idempotent via embed_state.json)
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python pipeline/embed.py
+
+      # embed.py writes only NEW vectors; skip insert when nothing changed.
+      - name: Upsert vectors
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CF_ACCOUNT_ID }}
+        run: |
+          if [ -s ../data/vectors.ndjson ]; then
+            npx wrangler vectorize upsert arendalsuka-events --file=../data/vectors.ndjson
+          else
+            echo "no new vectors, skipping"
+          fi
+
+      # State files are git-tracked so enrich/embed stay idempotent across runs.
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/events.json data/enriched.json data/d1_load.sql \
+                  data/scrape_state.json data/embed_state.json data/vectors.ndjson
+          if git diff --cached --quiet; then
+            echo "no data changes"
+          else
+            git commit -m "Nightly data refresh ($(date -u +%F))"
+            git push
+          fi

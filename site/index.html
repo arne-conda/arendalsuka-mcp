@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arendalsuka MCP — spør en AI om hele programmet</title>
+<meta name="description" content="Uoffisiell MCP-server for Arendalsuka 2026. Koble Claude eller ChatGPT til hele programmet — 2 100 arrangementer, 6 600 deltakere — og lag ditt eget program på sekunder.">
+<style>
+  :root { --ink:#111; --dim:#666; --line:#e4e4e4; --soft:#f7f7f7; }
+  * { box-sizing:border-box; margin:0; }
+  body { font:15px/1.75 ui-monospace,"SF Mono",Menlo,Consolas,monospace; color:var(--ink); background:#fff; }
+  main { max-width:680px; margin:0 auto; padding:72px 24px 96px; }
+  .kicker { color:var(--dim); font-size:.8rem; text-transform:uppercase; letter-spacing:2px; margin-bottom:20px; }
+  h1 { font-size:1.9rem; line-height:1.25; font-weight:700; letter-spacing:-.5px; margin-bottom:16px; }
+  .lede { color:var(--dim); margin-bottom:36px; }
+  .stats { display:flex; gap:40px; padding:20px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-bottom:8px; }
+  .stats div b { display:block; font-size:1.4rem; }
+  .stats div span { font-size:.72rem; color:var(--dim); text-transform:uppercase; letter-spacing:1px; }
+  h2 { font-size:.8rem; text-transform:uppercase; letter-spacing:2px; color:var(--dim); margin:56px 0 16px; font-weight:600; }
+  p { margin-bottom:12px; }
+  .urlbox { display:flex; gap:10px; }
+  .urlbox input { flex:1; font:14px ui-monospace,Menlo,monospace; padding:13px 15px; border:1px solid var(--ink); border-radius:6px; background:var(--soft); color:var(--ink); }
+  .urlbox button { font:600 14px ui-monospace,Menlo,monospace; padding:13px 22px; border:1px solid var(--ink); border-radius:6px; background:var(--ink); color:#fff; cursor:pointer; }
+  .urlbox button:hover { background:#333; }
+  details { border-bottom:1px solid var(--line); padding:14px 2px; }
+  details:first-of-type { border-top:1px solid var(--line); }
+  summary { font-weight:600; cursor:pointer; }
+  details ol { margin:12px 0 6px 22px; color:var(--dim); }
+  details li { margin-bottom:6px; }
+  details strong { color:var(--ink); }
+  details p { color:var(--dim); margin:10px 0 2px; }
+  .prompts { padding:0; list-style:none; }
+  .prompts li { border:1px solid var(--line); border-radius:6px; background:var(--soft); padding:11px 15px; margin-bottom:10px; }
+  .prompts li::before { content:"❯ "; font-weight:700; }
+  .note { font-size:.8rem; color:var(--dim); border-top:1px solid var(--line); margin-top:64px; padding-top:18px; }
+  code { background:var(--soft); border:1px solid var(--line); padding:2px 7px; border-radius:4px; font-size:.85em; word-break:break-all; }
+  a { color:var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">arendalsuka 2026 · 10.–14. august · uoffisiell</div>
+  <h1>Søk i hele Arendalsuka-programmet med AI</h1>
+  <p class="lede">Denne tjenesten lar AI-assistenter som Claude og ChatGPT søke i hele programmet for Arendalsuka 2026. Still spørsmål i naturlig språk, finn relevante arrangementer og sett opp din egen plan for uken.</p>
+  <div class="stats">
+    <div><b>2 129</b><span>arrangementer</span></div>
+    <div><b>6 604</b><span>medvirkende</span></div>
+    <div><b>24</b><span>temaer</span></div>
+  </div>
+
+  <h2>1 — Kopier adressen</h2>
+  <div class="urlbox">
+    <input id="url" readonly value="https://arendalsuka-mcp.odinalveng.workers.dev/mcp">
+    <button onclick="navigator.clipboard.writeText(document.getElementById('url').value);this.textContent='Kopiert ✓'">Kopier</button>
+  </div>
+
+  <h2>2 — Koble til</h2>
+  <details open>
+    <summary>Claude (claude.ai / desktop / mobil)</summary>
+    <ol>
+      <li>Gå til <strong>Settings → Connectors</strong></li>
+      <li>Velg <strong>Add custom connector</strong></li>
+      <li>Lim inn adressen over, lagre — ferdig</li>
+    </ol>
+    <p>Krever betalt Claude-abonnement (Pro eller høyere).</p>
+  </details>
+  <details>
+    <summary>ChatGPT</summary>
+    <ol>
+      <li>Gå til <strong>Settings → Apps & Connectors</strong> og slå på <strong>Developer mode</strong></li>
+      <li>Velg <strong>Add connector / MCP server</strong> og lim inn adressen</li>
+    </ol>
+    <p>Krever ChatGPT Plus eller høyere.</p>
+  </details>
+  <details>
+    <summary>Claude Code / Cursor / andre verktøy</summary>
+    <p><code>claude mcp add --transport http arendalsuka https://arendalsuka-mcp.odinalveng.workers.dev/mcp</code></p>
+  </details>
+
+  <h2>3 — Spør i vei</h2>
+  <ul class="prompts">
+    <li>Lag et tirsdagsprogram for meg om forsvar, beredskap og KI — uten overlapp</li>
+    <li>Hvilke arrangementer handler om havvind, og hvem deltar?</li>
+    <li>Er noen fra Equinor på scenen i år? Hvor og når?</li>
+    <li>Jeg jobber med kommunal helse. Hva bør jeg få med meg onsdag?</li>
+    <li>Finn debatter om EU og handelspolitikk med statsråder i panelet</li>
+  </ul>
+
+  <h2>Hva er dette?</h2>
+  <p>En <a href="https://modelcontextprotocol.io">MCP-server</a> (Model Context Protocol) som gir AI-assistenter søkbar tilgang til hele Arendalsuka-programmet: semantisk søk, temafiltre, deltakersøk og dagsoversikter. Spør på norsk eller engelsk.</p>
+  <p>Dataene hentes fra <a href="https://www.arendalsuka.no/program">arendalsuka.no</a> og oppdateres hver natt. Hvert svar lenker tilbake til den offisielle arrangementssiden.</p>
+
+  <p class="note">
+    Uoffisielt verktøy — ikke laget av eller tilknyttet Arendalsuka. Programmet endres helt frem til festivalen; sjekk alltid tidspunkt på <a href="https://www.arendalsuka.no">arendalsuka.no</a>.
+  </p>
+</main>
+</body>
+</html>

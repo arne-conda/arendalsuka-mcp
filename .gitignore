@@ -1,0 +1,10 @@
+.venv/
+data/html/
+__pycache__/
+*.pyc
+.env
+node_modules/
+.wrangler/
+.DS_Store
+HANDOFF.md
+.claude/
