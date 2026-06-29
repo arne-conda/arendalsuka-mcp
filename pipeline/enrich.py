@@ -9,6 +9,7 @@ Usage:
     python enrich.py [--limit N] [--model claude-haiku-4-5-20251001]
 """
 import argparse
+import concurrent.futures
 import json
 import os
 import pathlib
@@ -106,21 +107,29 @@ def main() -> None:
     print(f"{len(events)} events, {len(todo)} to enrich")
 
     done = err = 0
-    for i, ev in enumerate(todo, 1):
-        try:
-            cls = classify(ev, system, args.model, api_key)
-            ev["topics"] = [t for t in cls.get("topics", []) if t in valid_topics][:3]
-            ev["audiences"] = cls.get("audiences", [])[:2]
-            ev["summary_en"] = cls.get("summary_en", "")
-            enriched[ev["slug"]] = ev
-            done += 1
-        except Exception as e:  # noqa: BLE001
-            print(f"ERR {ev['slug']}: {e}", file=sys.stderr)
-            err += 1
-        if i % 50 == 0:
-            print(f"  {i}/{len(todo)} (ok={done} err={err})")
-            OUT.write_text(json.dumps(list(enriched.values()), ensure_ascii=False, indent=1))
-        time.sleep(0.2)
+    WORKERS = 10
+
+    def _enrich_one(ev):
+        cls = classify(ev, system, args.model, api_key)
+        ev["topics"] = [t for t in cls.get("topics", []) if t in valid_topics][:3]
+        ev["audiences"] = cls.get("audiences", [])[:2]
+        ev["summary_en"] = cls.get("summary_en", "")
+        return ev
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        futures = {pool.submit(_enrich_one, ev): ev for ev in todo}
+        for i, fut in enumerate(concurrent.futures.as_completed(futures), 1):
+            ev = futures[fut]
+            try:
+                result = fut.result()
+                enriched[result["slug"]] = result
+                done += 1
+            except Exception as e:  # noqa: BLE001
+                print(f"ERR {ev['slug']}: {e}", file=sys.stderr)
+                err += 1
+            if i % 50 == 0:
+                print(f"  {i}/{len(todo)} (ok={done} err={err})")
+                OUT.write_text(json.dumps(list(enriched.values()), ensure_ascii=False, indent=1))
 
     OUT.write_text(json.dumps(list(enriched.values()), ensure_ascii=False, indent=1))
     print(f"done: ok={done} err={err} total={len(enriched)}")
